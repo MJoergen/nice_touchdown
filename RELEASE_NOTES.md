@@ -9,7 +9,7 @@ A release is named `Vmajor.minor`, and its files are
 names the nice_cpu tag the release is built with, and the NiceMonMEGA65
 release it was checked on.
 
-## V1.3
+## V1.3 (2026-12-13)
 
 The builds for NiceMonMEGA65 V3.3, with nice_cpu V3.3, and the whole
 screen of 32 rows. The engine plays as in V1.2.
