@@ -33,6 +33,8 @@ tree. The release workflow sets `VERSION` to the tag.
 
 The branch is `main`, the working tree is clean, `HEAD` is
 `origin/main`, and the last run of the test workflow on it passed.
+After a change to the screen, `make screenshots VERSION=V1.0`, with the
+release's tag, draws README.md's pictures again.
 
 ## 2. Test on the host and in niceemu
 
@@ -41,8 +43,8 @@ The branch is `main`, the working tree is clean, `HEAD` is
 ## 3. Test on the board
 
 On a MEGA65 under NiceMonMEGA65's monitor, at the release the notes
-will name, with a checkout of NiceMonMEGA65 (`NICEMON=DIR`,
-`../NiceMonMEGA65` by default):
+will name, with a checkout of NiceMonMEGA65, V3.3 or later, with its
+submodule nice_cpu (`NICEMON=DIR`, `../NiceMonMEGA65` by default):
 
     make board-test ETH=IP        # or PORT=/dev/ttyUSBn
 

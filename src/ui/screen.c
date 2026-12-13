@@ -1,5 +1,5 @@
 /***************************************************************
- * screen.c: the windowed front end, on the 80x25 character screen.
+ * screen.c: the windowed front end, on the 80x32 character screen.
  *
  * The board takes the left half of the screen, columns 0 to 41, in its
  * middle: squares 3 rows high, and 5 columns wide up to 8 files, 3
@@ -38,7 +38,7 @@
  * (pawns.h): White's as an outline, and Black's filled, in one color on
  * the square's. The program copies the character ROM into the font RAM,
  * with Spleen's letters, writes the pawns over the codes 0x80 to 0x91,
- * and shows the font RAM (nice_cpu's SYSTEM.md §1.8). On Q it shows the
+ * and shows the font RAM (nice_cpu's DEVICES.md §1.8). On Q it shows the
  * ROM again.
  *
  * Each move is also written to the console, as "move a1a2", the end of
@@ -95,8 +95,8 @@ enum
     ROW_TITLE = 0, ROW_PLAYERS = 1,           // Players: White, then Black
     ROW_STATUS = 3, ROW_SIZE = 4,
     ROW_INFO = 6, ROW_PV = 7,                 // PV: two rows
-    ROW_MOVES = 10, MOVE_ROWS = 9,            // Two columns of 9 moves
-    ROW_INPUT = 20, ROW_MSG = 21, ROW_HELP = 22 // Help: three rows
+    ROW_MOVES = 10, MOVE_ROWS = 16,           // Two columns of 16 moves
+    ROW_INPUT = 27, ROW_MSG = 28, ROW_HELP = 29 // Help: three rows
 };
 
 /***************************************************************
@@ -214,7 +214,8 @@ static void font_init(void)
  ***************************************************************/
 
 // The width of a square, and the screen column and row of the top left
-// cell of a square: the board in the middle of the left half.
+// cell of a square: the board in the middle of the left half, with a
+// row below it for the files.
 static int sq_width(void)
 {
     return engine_files() <= 8 ? 5 : 3;
@@ -230,7 +231,7 @@ static int sq_col(int file)
 static int sq_row(int rank)
 {
     int ranks = engine_ranks();
-    int top = (24 - 3 * ranks) / 2;
+    int top = (NICE_SCREEN_ROWS - 1 - 3 * ranks) / 2;
     return top + 3 * (flipped ? rank : ranks - 1 - rank);
 }
 
@@ -280,7 +281,7 @@ static void draw_board(void)
 {
     int files = engine_files(), ranks = engine_ranks();
     uint32_t label = COLOR(PANEL, DIM);
-    for (int row = 0; row < 25; ++row)
+    for (int row = 0; row < NICE_SCREEN_ROWS; ++row)
         for (int col = 0; col < PX; ++col)
             put(col, row, label, ' ');
     for (int rank = 0; rank < ranks; ++rank)
@@ -470,6 +471,8 @@ static void draw_input(void)
     draw_line(ROW_MSG, COLOR(PANEL, WARN), message);
 }
 
+// Writes every cell of the screen, as the monitor runs a program with
+// BASIC's text still on it.
 static void draw_all(void)
 {
     draw_board();

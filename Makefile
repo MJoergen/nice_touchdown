@@ -5,8 +5,8 @@
 # commit. make deps fetches them into deps/. NICE_CPU=DIR and NICEEMU=PATH use local
 # copies of nice_cpu and niceemu instead. make help lists the targets.
 
-NICE_CPU_TAG    := V2.4
-NICEEMU_SHA256  := be38ad95b204b712b911a79e34cd0222ed91409724fb23b697819a2d76df0389
+NICE_CPU_TAG    := V3.3
+NICEEMU_SHA256  := e1a77d051c66a1d50469c76f7991f9d66b47f5c4d0306826521d0a626c7a9f22
 TOUCHDOWN_DB_COMMIT := 2e00db4dbc666ff60e656b992d097e92a889d517
 
 NICE_CPU ?= deps/nice_cpu-$(NICE_CPU_TAG)
@@ -27,10 +27,13 @@ export NICEEMU NICEMON VERSION
 BOARDLINK = $(if $(ETH),--eth $(ETH),$(if $(PORT),--port $(PORT),$(error ETH=IP or PORT=DEVICE names the board)))
 
 # The MEGA65 gives a program under the monitor the words 0x8000 to
-# 0x1EFFF, 92K, for its image, its linear memory, and the NICE stack,
-# which the monitor's routines share and use at most 32 words of
-# (NiceMonMEGA65 V1.2.1).
-BUDGET = 94176
+# 0x1DFFF, 88K, for its image, its linear memory, and the NICE stack,
+# which the monitor's routines share and use at most 36 words of, and
+# BASIC's SYS 2 more. LOAD writes no word in the stack's first 1K words,
+# so the image ends below 0x1DC00 (NiceMonMEGA65 V3.3,
+# monitor/README.md).
+BUDGET = 90074
+IMAGE_BUDGET = 89088
 
 NICEBUILD  = $(PYTHON) $(NICE_CPU)/translator/nicebuild.py
 RELEASE_URL = https://github.com/MJoergen/nice_cpu/releases/download/$(NICE_CPU_TAG)
@@ -50,7 +53,7 @@ VERSIONC = build/gen/version.c
 # NICE: optimized for speed, without asserts, and without the bounds
 # checks of wasm's memory accesses, which the host build's asserts
 # stand in for. --byte-windows reaches the memory through the byte
-# windows of nice_cpu's SYSTEM.md §9 (niceemu and NiceMonMEGA65 from
+# windows of nice_cpu's DEVICES.md §9 (niceemu and NiceMonMEGA65 from
 # V2.0 on). --memory: two pages of linear memory, as the opening book
 # (book.h) does not fit in one with the rest.
 NICEFLAGS = -O 2 -D NDEBUG --no-bounds-checks --trust-alignment --byte-windows \
@@ -63,7 +66,7 @@ HOSTFLAGS = -O2 -W -Wall -Wextra
 # The host, without asserts, for the trainer.
 FASTFLAGS = -O2 -W -Wall -Wextra -DNDEBUG
 
-.PHONY: FORCE help all test host-test nice-test perft-deep train weights solve book calibrate pawns size deps clean distclean dist
+.PHONY: FORCE help all test host-test nice-test perft-deep train weights solve book calibrate pawns screenshots size deps clean distclean dist
 .PHONY: board-text board-screen board-test
 help:
 	@echo "nice_touchdown: the game of TouchDown for the NICE system"
@@ -84,13 +87,15 @@ help:
 	@echo "                     and sizes of tools/solve.c; by default the sizes solved in under 30 s)"
 	@echo "  make size          the size of the MEGA65 builds, against the board's budget"
 	@echo "  make pawns         draw the pawns again into src/ui/pawns.h (needs Pillow)"
+	@echo "  make screenshots   draw README.md's pictures, doc/screen*.png, in niceemu"
 	@echo "  make dist          the archive of a release, and SHA256SUMS, in build/dist/ (VERSION=V1.0)"
 	@echo "  make clean         remove build/"
 	@echo "  make distclean     remove build/ and deps/"
 	@echo ""
 	@echo "On the MEGA65, under NiceMonMEGA65's monitor, with ETH=IP (the board's"
 	@echo "Ethernet port) or PORT=/dev/ttyUSBn (its debug UART), and the tools of a"
-	@echo "checkout of NiceMonMEGA65 (NICEMON=DIR, ../NiceMonMEGA65 by default):"
+	@echo "checkout of NiceMonMEGA65, V3.3 or later, with its submodule nice_cpu"
+	@echo "(NICEMON=DIR, ../NiceMonMEGA65 by default):"
 	@echo ""
 	@echo "  make board-text    load and run the text front end, then talk to it over the line"
 	@echo "  make board-screen  load and run the windowed front end, for the screen and keyboard"
@@ -138,12 +143,23 @@ build/mega65/td_screen.bin: $(ENGINE) $(HEADERS) src/ui/screen.c src/ui/pawns.h 
 pawns:
 	$(PYTHON) tools/mkpawns.py src/ui/pawns.h
 
+# The pictures of README.md: niceemu's frame of the windowed front end
+# at the end of its input (--snap).
+screenshots: build/nice/td_screen.bin | $(NICEEMU)
+	$(NICEEMU) --step-time --snap doc/screen.png -i tools/screen.keys $< > /dev/null
+	$(NICEEMU) --step-time --snap doc/screen_12x6.png -i tools/screen_12x6.keys $< > /dev/null
+
 # nice_cpu's stand-in for a monitor at 0, which runs a program at 0x8000
 # as the monitor does, so that the MEGA65 builds run in niceemu too,
-# joined after it (a .bin file is address and word pairs).
-build/nice/monstub.bin: $(NICE_CPU)/runtime/test/monitor.nasm $(TOOLCHAIN)
+# joined after it (a .bin file is address and word pairs). It starts
+# with a screen full of X, as the monitor runs a program with BASIC's
+# text still on the screen, so the tests of the windowed front end see
+# any cell that it does not write.
+build/nice/monstub.bin: $(NICE_CPU)/runtime/test/monitor.nasm $(TOOLCHAIN) Makefile
 	@mkdir -p $(@D)
-	$(PYTHON) $(NICE_CPU)/assembler/niceasm.py -o $@ $<
+	$(PYTHON) $(NICE_CPU)/assembler/niceasm.py -o $@.tmp $<
+	awk 'BEGIN { for (i = 0; i < 80 * 32; ++i) printf "ffff%04x fff00058\n", i }' >> $@.tmp
+	mv $@.tmp $@
 
 build/test/mon_%.bin: build/nice/monstub.bin build/mega65/%.bin
 	@mkdir -p $(@D)
@@ -308,18 +324,19 @@ perft-deep: build/host/perftsuite
 # of a search to depth 24 and of the screen's test.
 size: build/mega65/td_text.bin build/mega65/td_screen.bin build/test/mon_td_text.bin build/test/mon_td_screen.bin | $(NICEEMU)
 	$(PYTHON) tools/size.py --emu $(NICEEMU) --input tests/size.input --run build/test/mon_td_text.bin \
-	  --budget $(BUDGET) --check build/mega65/td_text.bin
+	  --budget $(BUDGET) --image-budget $(IMAGE_BUDGET) --check build/mega65/td_text.bin
 	$(PYTHON) tools/size.py --emu $(NICEEMU) --input tests/screen.keys --run build/test/mon_td_screen.bin \
-	  --budget $(BUDGET) --check build/mega65/td_screen.bin
+	  --budget $(BUDGET) --image-budget $(IMAGE_BUDGET) --check build/mega65/td_screen.bin
 
-# The board. load.py loads a program under the monitor and types
-# SYS 0x8000, which runs it; what it prints then comes on the line, such as nc IP 4510 or
-# picocom -b 2000000 DEVICE (NiceMonMEGA65's tools/README.md).
+# The board. NiceMonMEGA65's nicemon.py load --monitor loads a program
+# under the monitor and types SYS 0x8000, which runs it; what it prints
+# then comes on the line, such as nc IP 4510 or picocom -b 230400
+# DEVICE (NiceMonMEGA65's tools/README.md).
 board-text: build/mega65/td_text.bin
-	$(PYTHON) $(NICEMON)/tools/load.py $(BOARDLINK) --monitor $<
+	$(PYTHON) $(NICEMON)/tools/nicemon.py load $(BOARDLINK) --monitor $<
 
 board-screen: build/mega65/td_screen.bin
-	$(PYTHON) $(NICEMON)/tools/load.py $(BOARDLINK) --monitor $<
+	$(PYTHON) $(NICEMON)/tools/nicemon.py load $(BOARDLINK) --monitor $<
 
 # The text front end's tests, on the board. Its searches have a depth,
 # not a time, and set their seed, so the board must give what niceemu

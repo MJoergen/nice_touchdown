@@ -9,6 +9,44 @@ A release is named `Vmajor.minor`, and its files are
 names the nice_cpu tag the release is built with, and the NiceMonMEGA65
 release it was checked on.
 
+## V1.3
+
+The builds for NiceMonMEGA65 V3.3, with nice_cpu V3.3, and the whole
+screen of 32 rows. The engine plays as in V1.2.
+
+**What it needs**
+
+- The MEGA65 build, `mega65/touchdown.bin`, needs the monitor of
+  NiceMonMEGA65 V3.3 or later. It is built with nice_cpu V3.3, whose
+  jumps and calls of one word halt the core of a monitor before V3.0.
+  From the SD card: `RUN "touchdown.bin"`.
+- The build for niceemu, `niceemu/td_screen.bin`, needs niceemu's
+  window build of nice_cpu V3.3 or later.
+
+**The screen**
+
+- It takes all 32 rows that the screen has from NiceMonMEGA65 V3.2 on.
+  V1.2 takes 25, and leaves BASIC's text in the last 7.
+- The list of moves shows the last 32 moves of each side, where 18.
+
+**The engine**
+
+- A search takes 1.6% fewer steps, with the same moves, scores, and
+  nodes, and the MEGA65 build has 12% less code.
+
+**From a checkout**
+
+- The board targets, `make board-test` and the others, need a checkout
+  of NiceMonMEGA65 V3.3 or later, with its submodule nice_cpu.
+- `make size` checks the builds against the 88K words that the monitor
+  gives a program, where 92K, and that each image ends below the words
+  that `LOAD` writes.
+- `make screenshots` draws README.md's pictures in niceemu, in place of
+  the mockups of `tools/mockup.py`, which is gone.
+
+Built with nice_cpu V3.3, and checked on a MEGA65 R6 with
+NiceMonMEGA65 V3.3.1, before its release.
+
 ## V1.2 (2026-11-22)
 
 **The engine**

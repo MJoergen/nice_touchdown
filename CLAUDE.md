@@ -27,9 +27,10 @@ Makefile, the tests, the platform layer, and the front ends.
   writes the databases (`--dump`); `db.h`, the databases, for the
   programs of the host; `calibrate.c` and `calibrate.py`, the fit of
   the probability of a win shown (`make calibrate`); `size.py` and
-  `board.py`, nice_chess's, for `make size` and the board; `mockup.py`
-  draws the mockups of the README; `mkpawns.py` draws the pawns into
-  `src/ui/pawns.h` (`make pawns`).
+  `board.py`, nice_othello's, for `make size` and the board;
+  `screen*.keys`, the games of README.md's pictures (`make
+  screenshots`); `mkpawns.py` draws the pawns into `src/ui/pawns.h`
+  (`make pawns`).
 - `doc/RELEASE.md`: how to make a release; `RELEASE_NOTES.md`: what
   changed in each release, newest first. `tools/notes.sh TAG` prints a
   release's section, for its tag and the release workflow.
@@ -38,7 +39,7 @@ Makefile, the tests, the platform layer, and the front ends.
 - `deps/` (fetched by `make deps`) and `build/` are not in git.
   `deps/nice_cpu-TAG` is nice_cpu at the pinned tag: the translator,
   the runtime and libc, and the docs of the CPU and toolchain
-  (`doc/ISA.md`, `doc/TOOLCHAIN.md`).
+  (`doc/ISA.md`, `doc/DEVICES.md`, `doc/TOOLCHAIN.md`).
 
 ## Commands
 
@@ -47,17 +48,19 @@ Makefile, the tests, the platform layer, and the front ends.
     make all            # build everything
     make test           # host and niceemu tests; run after every change
     make perft-deep     # the perft suite deeper, on the host; in CI too
-    make size           # the MEGA65 builds against the 92K-word budget
+    make size           # the MEGA65 builds against the 88K-word budget
     make train          # tools/train.c: N-tuple weights by TD self-play, checked on 4x4
     make weights        # the engine's weights, src/engine/eval_weights.h, by make train's way
     make solve          # tools/solve.c: who wins the start of the boards solved in under 30 s
     make book           # src/engine/book.h, the opening book of the solved sizes, by tools/solve.c (an hour)
     make calibrate      # the probability of a win shown, fitted to solved positions (hours)
+    make screenshots    # README.md's pictures, doc/screen*.png, by niceemu --snap
     make dist           # the archive of a release in build/dist/ (VERSION=V1.0)
 
 The board targets (`board-*`) need `ETH=IP` or `PORT=DEVICE` and a
-NiceMonMEGA65 checkout (`NICEMON=DIR`). They are not in CI; run them
-only when the user asks, or when a change is for the board.
+NiceMonMEGA65 checkout, V3.3 or later, with its submodule nice_cpu
+(`NICEMON=DIR`). They are not in CI; run them only when the user asks,
+or when a change is for the board.
 
 ## Conventions
 

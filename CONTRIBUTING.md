@@ -9,11 +9,12 @@ Needs Python 3.10+, clang with the wasm32 target, `wasm-ld`, `llvm-ar`,
 a C and a C++ compiler for the host, `git`, and `curl`.
 
     make             # list the targets
-    make deps        # nice_cpu V2.4, niceemu V2.4, and touchdown_db into deps/
+    make deps        # nice_cpu V3.3, niceemu V3.3, and touchdown_db into deps/
     make all         # build/nice/ for niceemu, build/mega65/ for the MEGA65, build/host/td_text for the host
     make test        # the tests, on the host and in niceemu
     make pawns       # draw the pawns again into src/ui/pawns.h, after a change to tools/mkpawns.py (needs Pillow)
-    make size        # the size of the MEGA65 builds, against the 92K words the monitor leaves them
+    make screenshots # draw README.md's pictures, doc/screen*.png, in niceemu
+    make size        # the size of the MEGA65 builds, against the 88K words the monitor leaves them
     make dist        # the archive of a release, and SHA256SUMS, in build/dist/
     make perft-deep  # the perft suite to depth 6, and 10000 games a size, on the host (about 2 minutes)
     make train       # learn N-tuple weights by TD self-play, and check them on 4x4 (about 1.5 minutes)
@@ -28,7 +29,8 @@ To use local copies of nice_cpu and niceemu instead, pass `NICE_CPU=DIR`
 and `NICEEMU=PATH` to make.
 
 On a MEGA65 under NiceMonMEGA65's monitor, with `ETH=IP` or
-`PORT=DEVICE`, and a checkout of NiceMonMEGA65 (`NICEMON=DIR`):
+`PORT=DEVICE`, and a checkout of NiceMonMEGA65, V3.3 or later, with its
+submodule nice_cpu (`NICEMON=DIR`, `../NiceMonMEGA65` by default):
 
     make board-text    # run the text front end, and talk to it over the line
     make board-screen  # run the windowed front end, for the screen and keyboard
@@ -40,7 +42,9 @@ On a MEGA65 under NiceMonMEGA65's monitor, with `ETH=IP` or
 on the host or in niceemu, keeps the lines of the output that match
 `tests/CHECK.grep`, and compares them, with main's exit status, with
 `tests/CHECK.expected`. The MEGA65 build runs in niceemu too, behind
-nice_cpu's stand-in for the monitor.
+nice_cpu's stand-in for the monitor, with a screen full of X at its
+start, as the monitor leaves BASIC's text on it: an X in the output is a
+cell that the front end does not write.
 
 `tests/perftsuite.c` checks the engine's move generator against a
 plain, slow one of its own, square by square, on every size of board:
@@ -359,10 +363,8 @@ made again with a trainer built against a stand-in `engine_eval`.
 The tests of the windowed front end (`tests/screen*.keys`) type keys
 into it in niceemu, and compare the moves it logs and the screen at
 the end, with its colors, for the build for niceemu and for the MEGA65.
-`tools/screenshot.py` of
-[nice_chess](https://github.com/MJoergen/nice_chess) draws such a
-screen as a PNG, from
-niceemu's `-d 0xFFFF0000:2000 -d 0xFFFFFF86:1 -d 0xFFFE0000:16384`.
+niceemu's `--snap FILE.png` draws such a screen, and
+`tools/screenshot.py --eth IP` of NiceMonMEGA65 that of the board.
 
 The tests that search set `seed 1`, so that the engine's choice among
 moves as good is the same on the host as in niceemu.

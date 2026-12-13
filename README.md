@@ -2,16 +2,17 @@
 
 The game of TouchDown for the NICE system.
 
-It will run on the MEGA65 with the board shown on the screen, and moves
-entered by the keyboard, in the same way as
+It runs on the MEGA65, under the monitor of
+[NiceMonMEGA65](https://github.com/MJoergen/NiceMonMEGA65) V3.3 or
+later, with the board shown on the screen, and moves entered by the
+keyboard, in the same way as
 [nice_chess](https://github.com/MJoergen/nice_chess). The rules are
 those of [touchdown_db](https://github.com/MJoergen/touchdown_db), which
 solves the 4x4 board.
 
-Status: V1.0, the first version, is released, and V1.1 adds an
-evaluation learned by self-play, which this README describes too;
-[RELEASE_NOTES.md](RELEASE_NOTES.md) says what each release has. This
-README is the design. Its last section says what may come after.
+[RELEASE_NOTES.md](RELEASE_NOTES.md) says what each release has, and
+what it needs. This README is the design. Its last section says what may
+come after.
 
 ## The game
 
@@ -44,22 +45,22 @@ is 8x6.
 
 The limits come from the screen and the engine:
 
-- The screen is 80x25 characters of 16x32 pixels. A square is 3
+- The screen is 80x32 characters of 16x32 pixels. A square is 3
   characters high and shows a pawn of 3x3 characters. Up to 8 files a
   square is 5 characters wide, as in nice_chess; above 8 files it is 3
-  wide. The board then fits in the left half, 41 columns, and 24 rows.
+  wide. The board then fits in the left half, 41 columns, and 19 rows with
+  the files below it.
 - A rank of at most 12 squares fits in 16 bits, so two ranks fit in one
   32-bit word of NICE, and a side's pawns in 3 words (The engine,
   below).
 
 ## The screen
 
-A proposed screen of the windowed front end, 8x6, after White's move
-`c3c4` and Black's `b5b4`. It is a mockup, drawn by `tools/mockup.py`,
-not a dump of the program, in nice_chess's font (Spleen 16x32, from the
-emulator of [nice_cpu](https://github.com/MJoergen/nice_cpu)) and colors:
+The windowed front end in niceemu, on 8x6, in a game against the
+engine (`make screenshots`), in the emulator's font (Spleen 16x32, from
+[nice_cpu](https://github.com/MJoergen/nice_cpu)):
 
-![A proposed screen: an 8x6 board on the left, the game on the right](doc/mockup.png)
+![The windowed front end: an 8x6 board on the left, the game on the right](doc/screen.png)
 
 The left half is the board, White at the bottom. The last move is
 shown in yellow, and the cursor by red brackets. The right half has,
@@ -71,14 +72,14 @@ top to bottom:
 - the size of the board and the depth of the engine's search;
 - the engine's last search: its depth, its score, its nodes, and its
   principal variation;
-- the moves of the game, in two columns of 9;
+- the moves of the game, in two columns of 16;
 - the move being typed;
 - the keys.
 
 The same screen on the largest board, 12x6, with squares 3 characters
-wide; there the cursor is shown by the color of its square, green on j2:
+wide; there the cursor is shown by the color of its square, green on e2:
 
-![A proposed screen with a 12x6 board](doc/mockup_12x6.png)
+![The windowed front end with a 12x6 board](doc/screen_12x6.png)
 
 ## Playing
 
@@ -324,13 +325,8 @@ As in nice_chess: `make deps all` fetches nice_cpu and niceemu into
 `deps/` and builds the front ends, and `make test` runs the tests on
 the host and in niceemu. CONTRIBUTING.md has the details.
 
-`tools/mockup.py` draws the mockups above. It needs Pillow and the
-font of [nice_cpu](https://github.com/MJoergen/nice_cpu)'s emulator,
-by default from `deps/` (`make deps`):
-
-    tools/mockup.py doc/mockup.png
-    tools/mockup.py --cols 12 doc/mockup_12x6.png
-    tools/mockup.py --font PATH/emulator/src/font.zig doc/mockup.png
+`make screenshots` draws the pictures above, niceemu's frames at the
+end of the keys of `tools/screen.keys` and `tools/screen_12x6.keys`.
 
 ## License
 

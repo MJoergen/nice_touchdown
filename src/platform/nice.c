@@ -14,7 +14,7 @@ uint32_t platform_micros(void)
 }
 
 // In niceemu with --step-time the cycle counter and the microsecond
-// counter both count steps (nice_cpu's SYSTEM.md §3). On a board both
+// counter both count steps (nice_cpu's DEVICES.md §3). On a board both
 // count real time, the cycles at the clock's rate, 100 MHz on the
 // MEGA65. So the ratio of the two over a millisecond tells them apart,
 // once, at the first call. Without --step-time niceemu counts the
