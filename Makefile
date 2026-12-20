@@ -5,8 +5,8 @@
 # commit. make deps fetches them into deps/. NICE_CPU=DIR and NICEEMU=PATH use local
 # copies of nice_cpu and niceemu instead. make help lists the targets.
 
-NICE_CPU_TAG    := V3.3
-NICEEMU_SHA256  := e1a77d051c66a1d50469c76f7991f9d66b47f5c4d0306826521d0a626c7a9f22
+NICE_CPU_TAG    := V4.0
+NICEEMU_SHA256  := 44fdff55bc9659cf3cfb52a969c745aa031064c4977ce97c6ee658f89df49bdd
 TOUCHDOWN_DB_COMMIT := 2e00db4dbc666ff60e656b992d097e92a889d517
 
 NICE_CPU ?= deps/nice_cpu-$(NICE_CPU_TAG)
