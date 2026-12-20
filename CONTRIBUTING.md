@@ -14,7 +14,7 @@ a C and a C++ compiler for the host, `git`, and `curl`.
     make test        # the tests, on the host and in niceemu
     make pawns       # draw the pawns again into src/ui/pawns.h, after a change to tools/mkpawns.py (needs Pillow)
     make screenshots # draw README.md's pictures, doc/screen*.png, in niceemu
-    make size        # the size of the MEGA65 builds, against the 88K words the monitor leaves them
+    make size        # the size of the MEGA65 builds, against the 120K words the monitor leaves them on the MEGA65, and 56K on the Nexys4DDR
     make dist        # the archive of a release, and SHA256SUMS, in build/dist/
     make perft-deep  # the perft suite to depth 6, and 10000 games a size, on the host (about 2 minutes)
     make train       # learn N-tuple weights by TD self-play, and check them on 4x4 (about 1.5 minutes)
@@ -28,9 +28,9 @@ a C and a C++ compiler for the host, `git`, and `curl`.
 To use local copies of nice_cpu and niceemu instead, pass `NICE_CPU=DIR`
 and `NICEEMU=PATH` to make.
 
-On a MEGA65 under NiceMonMEGA65's monitor, with `ETH=IP` or
-`PORT=DEVICE`, and a checkout of NiceMonMEGA65, V3.3 or later, with its
-submodule nice_cpu (`NICEMON=DIR`, `../NiceMonMEGA65` by default):
+On a MEGA65 or a Nexys4DDR under the monitor of NiceMonMEGA65 V4.0 or
+later, with `ETH=IP` or `PORT=DEVICE`, and a checkout of NiceMonMEGA65,
+V4.0 or later, with its submodule nice_cpu (`NICEMON=DIR`, `../NiceMonMEGA65` by default):
 
     make board-text    # run the text front end, and talk to it over the line
     make board-screen  # run the windowed front end, for the screen and keyboard

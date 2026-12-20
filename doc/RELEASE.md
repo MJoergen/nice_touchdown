@@ -43,7 +43,8 @@ release's tag, draws README.md's pictures again.
 ## 3. Test on the board
 
 On a MEGA65 under NiceMonMEGA65's monitor, at the release the notes
-will name, with a checkout of NiceMonMEGA65, V3.3 or later, with its
+will name, and on a Nexys4DDR under the same, with a checkout of
+NiceMonMEGA65, V4.0 or later, with its
 submodule nice_cpu (`NICEMON=DIR`, `../NiceMonMEGA65` by default):
 
     make board-test ETH=IP        # or PORT=/dev/ttyUSBn

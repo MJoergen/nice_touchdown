@@ -48,7 +48,7 @@ Makefile, the tests, the platform layer, and the front ends.
     make all            # build everything
     make test           # host and niceemu tests; run after every change
     make perft-deep     # the perft suite deeper, on the host; in CI too
-    make size           # the MEGA65 builds against the 88K-word budget
+    make size           # the MEGA65 builds against the budgets of the MEGA65 (120K words) and the Nexys4DDR (56K)
     make train          # tools/train.c: N-tuple weights by TD self-play, checked on 4x4
     make weights        # the engine's weights, src/engine/eval_weights.h, by make train's way
     make solve          # tools/solve.c: who wins the start of the boards solved in under 30 s
@@ -58,7 +58,7 @@ Makefile, the tests, the platform layer, and the front ends.
     make dist           # the archive of a release in build/dist/ (VERSION=V1.0)
 
 The board targets (`board-*`) need `ETH=IP` or `PORT=DEVICE` and a
-NiceMonMEGA65 checkout, V3.3 or later, with its submodule nice_cpu
+NiceMonMEGA65 checkout, V4.0 or later, with its submodule nice_cpu
 (`NICEMON=DIR`). They are not in CI; run them only when the user asks,
 or when a change is for the board.
 

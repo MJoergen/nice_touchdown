@@ -6,7 +6,7 @@ Usage: size.py [--emu NICEEMU --input FILE [--run FILE]]
 
 Reads program.bin, and the program.sym and program.wasm that
 nicebuild.py --symbols --keep leaves beside it. The figures are from
-the lowest address of the .bin file, 0x8000 for a program built with
+the lowest address of the .bin file, 0x40000 for a program built with
 --monitor. Prints, in words:
 
 - the code: the translated program, the runtime, and libc, most of

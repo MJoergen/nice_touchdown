@@ -26,14 +26,19 @@ export NICEEMU NICEMON VERSION
 # take them. Only the board targets need one.
 BOARDLINK = $(if $(ETH),--eth $(ETH),$(if $(PORT),--port $(PORT),$(error ETH=IP or PORT=DEVICE names the board)))
 
-# The MEGA65 gives a program under the monitor the words 0x8000 to
-# 0x1DFFF, 88K, for its image, its linear memory, and the NICE stack,
+# The MEGA65 gives a program under the monitor the words 0x40000 to
+# 0x5DFFF, 120K, for its image, its linear memory, and the NICE stack,
 # which the monitor's routines share and use at most 36 words of, and
 # BASIC's SYS 2 more. LOAD writes no word in the stack's first 1K words,
-# so the image ends below 0x1DC00 (NiceMonMEGA65 V3.3,
-# monitor/README.md).
-BUDGET = 90074
-IMAGE_BUDGET = 89088
+# from 0x5DC00, nor in the TLS area of the client below them, from
+# 0x5C800, so the image ends below 0x5C800. The program uses no TLS, so
+# its stack may take the TLS area. The Nexys4DDR gives it 0x40000 to
+# 0x4DFFF, 56K, and has no TLS area, so the image ends below 0x4DC00
+# (NiceMonMEGA65 V4.0.1, monitor/README.md). make size checks both.
+BUDGET = 122842
+IMAGE_BUDGET = 116736
+NEXYS_BUDGET = 57306
+NEXYS_IMAGE_BUDGET = 56320
 
 NICEBUILD  = $(PYTHON) $(NICE_CPU)/translator/nicebuild.py
 RELEASE_URL = https://github.com/MJoergen/nice_cpu/releases/download/$(NICE_CPU_TAG)
@@ -58,7 +63,8 @@ VERSIONC = build/gen/version.c
 # (book.h) does not fit in one with the rest.
 NICEFLAGS = -O 2 -D NDEBUG --no-bounds-checks --trust-alignment --byte-windows \
             --stack 8192 --memory 131072 --symbols --keep
-# The MEGA65: the same, built for the monitor, which loads it at 0x8000.
+# The MEGA65 and the Nexys4DDR: the same, built for the monitor, which
+# loads it at 0x40000.
 MONFLAGS = $(NICEFLAGS) --monitor
 
 # The host: with asserts.
@@ -85,17 +91,17 @@ help:
 	@echo "                     which the solver finds (CALIBRATE_ARGS=, about 2 hours on 16 cores)"
 	@echo "  make solve         solve the start of boards on the host: who wins (SOLVE_ARGS= options"
 	@echo "                     and sizes of tools/solve.c; by default the sizes solved in under 30 s)"
-	@echo "  make size          the size of the MEGA65 builds, against the board's budget"
+	@echo "  make size          the size of the MEGA65 builds, against the budgets of the MEGA65 and the Nexys4DDR"
 	@echo "  make pawns         draw the pawns again into src/ui/pawns.h (needs Pillow)"
 	@echo "  make screenshots   draw README.md's pictures, doc/screen*.png, in niceemu"
 	@echo "  make dist          the archive of a release, and SHA256SUMS, in build/dist/ (VERSION=V1.0)"
 	@echo "  make clean         remove build/"
 	@echo "  make distclean     remove build/ and deps/"
 	@echo ""
-	@echo "On the MEGA65, under NiceMonMEGA65's monitor, with ETH=IP (the board's"
-	@echo "Ethernet port) or PORT=/dev/ttyUSBn (its debug UART), and the tools of a"
-	@echo "checkout of NiceMonMEGA65, V3.3 or later, with its submodule nice_cpu"
-	@echo "(NICEMON=DIR, ../NiceMonMEGA65 by default):"
+	@echo "On the MEGA65 or the Nexys4DDR, under the monitor of NiceMonMEGA65 V4.0 or"
+	@echo "later, with ETH=IP (the board's Ethernet port) or PORT=/dev/ttyUSBn (its"
+	@echo "debug UART), and the tools of a checkout of NiceMonMEGA65, V4.0 or later,"
+	@echo "with its submodule nice_cpu (NICEMON=DIR, ../NiceMonMEGA65 by default):"
 	@echo ""
 	@echo "  make board-text    load and run the text front end, then talk to it over the line"
 	@echo "  make board-screen  load and run the windowed front end, for the screen and keyboard"
@@ -149,7 +155,7 @@ screenshots: build/nice/td_screen.bin | $(NICEEMU)
 	$(NICEEMU) --step-time --snap doc/screen.png -i tools/screen.keys $< > /dev/null
 	$(NICEEMU) --step-time --snap doc/screen_12x6.png -i tools/screen_12x6.keys $< > /dev/null
 
-# nice_cpu's stand-in for a monitor at 0, which runs a program at 0x8000
+# nice_cpu's stand-in for a monitor at 0, which runs a program at 0x40000
 # as the monitor does, so that the MEGA65 builds run in niceemu too,
 # joined after it (a .bin file is address and word pairs). It starts
 # with a screen full of X, as the monitor runs a program with BASIC's
@@ -323,13 +329,19 @@ perft-deep: build/host/perftsuite
 # The size of the MEGA65 builds, and the peaks of their stacks in a run
 # of a search to depth 24 and of the screen's test.
 size: build/mega65/td_text.bin build/mega65/td_screen.bin build/test/mon_td_text.bin build/test/mon_td_screen.bin | $(NICEEMU)
+	@echo "The MEGA65:"
 	$(PYTHON) tools/size.py --emu $(NICEEMU) --input tests/size.input --run build/test/mon_td_text.bin \
 	  --budget $(BUDGET) --image-budget $(IMAGE_BUDGET) --check build/mega65/td_text.bin
 	$(PYTHON) tools/size.py --emu $(NICEEMU) --input tests/screen.keys --run build/test/mon_td_screen.bin \
 	  --budget $(BUDGET) --image-budget $(IMAGE_BUDGET) --check build/mega65/td_screen.bin
+	@echo "The Nexys4DDR:"
+	$(PYTHON) tools/size.py --emu $(NICEEMU) --input tests/size.input --run build/test/mon_td_text.bin \
+	  --budget $(NEXYS_BUDGET) --image-budget $(NEXYS_IMAGE_BUDGET) --check build/mega65/td_text.bin
+	$(PYTHON) tools/size.py --emu $(NICEEMU) --input tests/screen.keys --run build/test/mon_td_screen.bin \
+	  --budget $(NEXYS_BUDGET) --image-budget $(NEXYS_IMAGE_BUDGET) --check build/mega65/td_screen.bin
 
 # The board. NiceMonMEGA65's nicemon.py load --monitor loads a program
-# under the monitor and types SYS 0x8000, which runs it; what it prints
+# under the monitor and types SYS 0x40000, which runs it; what it prints
 # then comes on the line, such as nc IP 4510 or picocom -b 230400
 # DEVICE (NiceMonMEGA65's tools/README.md).
 board-text: build/mega65/td_text.bin

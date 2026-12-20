@@ -2,8 +2,8 @@
 
 The game of TouchDown for the NICE system.
 
-It runs on the MEGA65, under the monitor of
-[NiceMonMEGA65](https://github.com/MJoergen/NiceMonMEGA65) V3.3 or
+It runs on the MEGA65, and on the Nexys4DDR, under the monitor of
+[NiceMonMEGA65](https://github.com/MJoergen/NiceMonMEGA65) V4.0 or
 later, with the board shown on the screen, and moves entered by the
 keyboard, in the same way as
 [nice_chess](https://github.com/MJoergen/nice_chess). The rules are
@@ -106,8 +106,8 @@ the letters of the commands are none of the files, a to l.
 As in nice_chess, the engine is one set of C files, with no I/O, no
 clock, and no malloc, built for NICE and for the host. Around it:
 
-- the windowed front end, for the MEGA65 (under NiceMonMEGA65's
-  monitor) and for niceemu's window;
+- the windowed front end, for the MEGA65 and the Nexys4DDR (under
+  NiceMonMEGA65's monitor) and for niceemu's window;
 - the text front end, for the board's debug UART or Ethernet, for
   niceemu, and for a terminal on the host. It is for development and
   the tests: a release has the windowed front end only.

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""board.py - a program under the monitor on the MEGA65, as its console.
+"""board.py - a program under the monitor on a board, as its console.
 
 Usage: board.py [--nicemon DIR] LINK [-i INPUT] [-s | --color] PROG.bin
 
 Loads PROG.bin, built with nicebuild.py --monitor, into the board
-through the debug link of NiceMonMEGA65, types the run command of its
-tools/lib/load.py, SYS 0x8000 to BASIC, which runs the program, and is
+through the debug link of NiceMonMEGA65 V4.0, types the run command of its
+tools/lib/load.py, SYS 0x40000 to BASIC, which runs the program, and is
 then the program's console: INPUT (a file, or stdin) goes to the
 program, paced to its input buffer, and what it prints comes to
 stdout. The run ends when the monitor prints Returned,
@@ -19,7 +19,7 @@ so that a run on the board can be compared with one in niceemu.
 LINK is how to reach the board, as NiceMonMEGA65's tools take it:
 --eth HOST for its Ethernet port, or --port DEVICE for its debug UART.
 --nicemon DIR (or $NICEMON, or ../NiceMonMEGA65) is a checkout of
-NiceMonMEGA65, V3.3 or later, with its submodule nice_cpu: its
+NiceMonMEGA65, V4.0 or later, with its submodule nice_cpu: its
 tools/lib/ has the link, over nice_cpu's debugger/, in Python with no
 packages.
 
@@ -49,7 +49,7 @@ def tools_dir(nicemon: str | None) -> str:
     tools = os.path.join(d, "tools")
     if not all(os.path.exists(os.path.join(tools, "lib", m + ".py")) for m in ("boardlink", "load")):
         sys.exit(f"board.py: {tools}/lib/boardlink.py not found; --nicemon DIR or NICEMON=DIR "
-                 "names a checkout of NiceMonMEGA65, V3.3 or later")
+                 "names a checkout of NiceMonMEGA65, V4.0 or later")
     debugger = os.path.join(d, "nice_cpu", "debugger")
     if not all(os.path.exists(os.path.join(debugger, m + ".py")) for m in ("nicelink", "nicebin")):
         sys.exit(f"board.py: {debugger}/nicelink.py not found; the checkout of NiceMonMEGA65 "
