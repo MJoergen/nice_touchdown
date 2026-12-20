@@ -9,6 +9,47 @@ A release is named `Vmajor.minor`, and its files are
 names the nice_cpu tag the release is built with, and the NiceMonMEGA65
 release it was checked on.
 
+## V1.4 (2026-12-20)
+
+The builds for NiceMonMEGA65 V4.0, with nice_cpu V4.0, and for the
+Nexys4DDR too. The engine plays as in V1.3.
+
+**What it needs**
+
+- The MEGA65 build, `mega65/touchdown.bin`, needs the monitor of
+  NiceMonMEGA65 V4.0 or later. Its programs start at 0x40000, where
+  0x8000, so this build does not run under an older monitor, and
+  V1.3's does not run under V4.0. From the SD card, as before:
+  `RUN "touchdown.bin"`.
+- The same file runs on the Nexys4DDR under NiceMonMEGA65 V4.0 or
+  later, with a USB keyboard and VGA. The monitor gives a program 56K
+  words there, and the build needs about 41K. Its clock is 90 MHz,
+  where the MEGA65's is 100, so the engine searches a little less in
+  its 5 seconds a move.
+- The build for niceemu, `niceemu/td_screen.bin`, needs niceemu's
+  window build of nice_cpu V4.0.
+
+**The engine**
+
+- The MEGA65 build has 17% less code: an instruction with a small
+  constant is one word from nice_cpu V3.5 on. A search takes about as
+  many steps as in V1.3, within 0.5%, with the same moves, scores, and
+  nodes.
+
+**From a checkout**
+
+- The board targets, `make board-test` and the others, need a checkout
+  of NiceMonMEGA65 V4.0 or later, with its submodule nice_cpu.
+- `make size` checks the builds against the 120K words that the
+  monitor gives a program on the MEGA65, where 88K, and against the
+  56K of the Nexys4DDR.
+
+Checked on a MEGA65 R6 and on a Nexys4DDR, both under NiceMonMEGA65
+V4.0.1, whose core runs nice_cpu V4.0: `make board-test` passed on
+both, and the windowed front end played, moved at once on Esc while it
+thought, erased a typed move's square with DEL, and returned on Q, with
+the keys sent over the debug link.
+
 ## V1.3 (2026-12-13)
 
 The builds for NiceMonMEGA65 V3.3, with nice_cpu V3.3, and the whole
