@@ -9,6 +9,14 @@ A release is named `Vmajor.minor`, and its files are
 names the nice_cpu tag the release is built with, and the NiceMonMEGA65
 release it was checked on.
 
+## V1.5 (unreleased)
+
+**The screen**
+
+- The board no longer flickers at a key or a move. Only the cells of
+  the screen that change are written, where V1.4 blanked the board and
+  drew it again each time.
+
 ## V1.4 (2026-12-20)
 
 The builds for NiceMonMEGA65 V4.0, with nice_cpu V4.0, and for the

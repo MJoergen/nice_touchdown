@@ -41,6 +41,9 @@
  * and shows the font RAM (nice_cpu's DEVICES.md §1.8). On Q it shows the
  * ROM again.
  *
+ * A screen is drawn in memory, and only the cells that change are then
+ * written to the display, so that it never shows the blanks between.
+ *
  * Each move is also written to the console, as "move a1a2", the end of
  * the game as "result ...", and the position at the end as "position
  * ...", as the text front end writes them. The program ends on Q, or at
@@ -140,9 +143,24 @@ static int    clock_on;            // The game goes on, and so does the clock
 /***************************************************************
  * Writing to the screen
  ***************************************************************/
+
+// The screen as it is drawn. Blanks written before what goes over them
+// are seen only here, so the display does not flicker.
+static uint32_t cells[NICE_SCREEN_ROWS * NICE_SCREEN_COLS];
+
 static void put(int col, int row, uint32_t color, int c)
 {
-    nice_screen_put(col, row, (int) (color | (uint8_t) c));
+    cells[row * NICE_SCREEN_COLS + col] = color | (uint8_t) c;
+}
+
+// Writes the cells of n rows from row on that differ from the display's
+// to it.
+static void show_rows(int row, int n)
+{
+    int end = (row + n) * NICE_SCREEN_COLS;
+    for (int i = row * NICE_SCREEN_COLS; i < end; ++i)
+        if (nice_peek(NICE_SCREEN + (unsigned) i) != cells[i])
+            nice_poke(NICE_SCREEN + (unsigned) i, cells[i]);
 }
 
 // Writes s at col, row, and returns the column after it.
@@ -352,6 +370,7 @@ static void clock_tick(void)
         rest %= second;
         clock_rest[clock_side] = rest;
         draw_player(clock_side);
+        show_rows(ROW_PLAYERS + clock_side, 1);
         return;
     }
     clock_rest[clock_side] = rest;
@@ -461,18 +480,19 @@ static void draw_moves(void)
     }
 }
 
-static void draw_input(void)
+// Returns the column after the typed move, for the cursor.
+static int draw_input(void)
 {
     int col = put_str(PX, ROW_INPUT, COLOR(PANEL, DIM), "Your move: ");
     typed[n_typed] = '\0';
     int end = put_str(col, ROW_INPUT, COLOR(PANEL, BRIGHT), typed);
     clear_to_end(end, ROW_INPUT);
-    set_cursor(!thinking, end, ROW_INPUT);
     draw_line(ROW_MSG, COLOR(PANEL, WARN), message);
+    return end;
 }
 
-// Writes every cell of the screen, as the monitor runs a program with
-// BASIC's text still on it.
+// Draws every cell of the screen, as the monitor runs a program with
+// BASIC's text still on it, and shows it.
 static void draw_all(void)
 {
     draw_board();
@@ -485,10 +505,12 @@ static void draw_all(void)
     draw_info();
     draw_moves();
     draw_line(ROW_INPUT - 1, COLOR(PANEL, TEXT), "");
-    draw_input();
+    int end = draw_input();
     draw_line(ROW_HELP,     COLOR(PANEL, DIM), "Arrows+Enter or a1a2: move  Q quit");
     draw_line(ROW_HELP + 1, COLOR(PANEL, DIM), "U undo  S switch  R rotate  N new");
     draw_line(ROW_HELP + 2, COLOR(PANEL, DIM), "+/- depth  X width  Y height");
+    show_rows(0, NICE_SCREEN_ROWS);
+    set_cursor(!thinking, end, ROW_INPUT);
 }
 
 /***************************************************************
@@ -860,12 +882,12 @@ int main(void)
     while (1)
     {
         clock_switch();
-        draw_all();
         if (engine_result() == ENGINE_PLAYING && engine_position()->side != human)
         {
-            think();
+            think();               // Draws the screen first
             continue;
         }
+        draw_all();
         int k = wait_key();
         if (k == K_END || !handle_key(k))
             break;
